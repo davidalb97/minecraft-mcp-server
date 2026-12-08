@@ -24,7 +24,7 @@ test('registerPositionTools registers get-position tool', (t) => {
   const getPositionCall = toolCalls.find(call => call.args[0] === 'get-position');
 
   t.truthy(getPositionCall);
-  t.is(getPositionCall!.args[1], 'Get the current position of the bot');
+  t.is(getPositionCall!.args[1], 'Get the current position and dimension of the bot');
 });
 
 test('registerPositionTools registers move-to-position tool', (t) => {
@@ -47,7 +47,7 @@ test('registerPositionTools registers move-to-position tool', (t) => {
   t.is(moveToPositionCall!.args[1], 'Move the bot to a specific position');
 });
 
-test('get-position returns current bot position', async (t) => {
+test('get-position returns current bot position and dimension', async (t) => {
   const mockServer = {
     tool: sinon.stub()
   } as unknown as McpServer;
@@ -59,8 +59,11 @@ test('get-position returns current bot position', async (t) => {
   const mockBot = {
     entity: {
       position: new Vec3(100, 64, 200)
+    },
+    game: {
+      dimension: 'the_nether'
     }
-  } as Partial<mineflayer.Bot>;
+  } as unknown as Partial<mineflayer.Bot>;
   const getBot = () => mockBot as mineflayer.Bot;
 
   registerPositionTools(factory, getBot);
@@ -74,6 +77,7 @@ test('get-position returns current bot position', async (t) => {
   t.true(result.content[0].text.includes('100'));
   t.true(result.content[0].text.includes('64'));
   t.true(result.content[0].text.includes('200'));
+  t.true(result.content[0].text.includes('in the_nether'));
 });
 
 test('move-to-position returns error when pathfinding fails', async (t) => {

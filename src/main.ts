@@ -8,11 +8,13 @@ import { parseConfig } from './config.js';
 import { BotConnection } from './bot-connection.js';
 import { ToolFactory } from './tool-factory.js';
 import { MessageStore } from './message-store.js';
+import { SoundStore } from './sound-store.js';
 import { registerPositionTools } from './tools/position-tools.js';
 import { registerInventoryTools } from './tools/inventory-tools.js';
 import { registerBlockTools } from './tools/block-tools.js';
 import { registerEntityTools } from './tools/entity-tools.js';
-import { registerChatTools } from './tools/chat-tools.js';
+import { registerChatTools, registerSoundTools } from './tools/chat-tools.js';
+import { registerInteractionTools } from './tools/interaction-tools.js';
 import { registerFlightTools } from './tools/flight-tools.js';
 import { registerGameStateTools } from './tools/gamestate-tools.js';
 import { registerCraftingTools } from './tools/crafting-tools.js';
@@ -31,12 +33,14 @@ process.on('uncaughtException', (error) => {
 async function main() {
   const config = parseConfig();
   const messageStore = new MessageStore();
+  const soundStore = new SoundStore();
 
   const connection = new BotConnection(
     config,
     {
       onLog: log,
-      onChatMessage: (username, message) => messageStore.addMessage(username, message)
+      onChatMessage: (username, message) => messageStore.addMessage(username, message),
+      onSound: (sound) => soundStore.addSound(sound)
     }
   );
 
@@ -55,6 +59,8 @@ async function main() {
   registerBlockTools(factory, getBot);
   registerEntityTools(factory, getBot);
   registerChatTools(factory, getBot, messageStore);
+  registerSoundTools(factory, soundStore);
+  registerInteractionTools(factory, getBot);
   registerFlightTools(factory, getBot);
   registerGameStateTools(factory, getBot);
   registerCraftingTools(factory, getBot);

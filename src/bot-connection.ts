@@ -2,6 +2,7 @@ import mineflayer from 'mineflayer';
 import pathfinderPkg from 'mineflayer-pathfinder';
 const { pathfinder, Movements } = pathfinderPkg;
 import minecraftData from 'minecraft-data';
+import { SoundPacket, StoredSound, soundFromPacket } from './sound-store.js';
 
 const SUPPORTED_MINECRAFT_VERSION = '1.21.11';
 
@@ -16,6 +17,7 @@ interface BotConfig {
 interface ConnectionCallbacks {
   onLog: (level: string, message: string) => void;
   onChatMessage: (username: string, message: string) => void;
+  onSound?: (sound: Omit<StoredSound, 'timestamp'>) => void;
 }
 
 export class BotConnection {
@@ -80,6 +82,40 @@ export class BotConnection {
     bot.on('chat', (username, message) => {
       if (username === bot.username) return;
       this.callbacks.onChatMessage(username, message);
+    });
+
+    // Raw packets, not mineflayer's sound events: those drop the id once they
+    // find a name, and find the wrong one - minecraft-data numbers some
+    // versions' sounds from 1 (the protocol's holder encoding) and others from
+    // 0, so mineflayer names many sounds after their neighbour. The first
+    // sound minecraft-data lists is registry id 0 either way.
+    const nameOf = (id: number) => {
+      // minecraft-data has the sound tables; its typings leave them out.
+      type Sound = { id: number; name: string };
+      const { sounds, soundsArray } = minecraftData(bot.version) as unknown as { sounds: Record<number, Sound>; soundsArray: Sound[] };
+      return soundsArray.length ? sounds[id + soundsArray[0].id]?.name : undefined;
+    };
+    for (const packetName of ['sound_effect', 'named_sound_effect']) {
+      bot._client.on(packetName, (packet: SoundPacket) => this.callbacks.onSound?.(soundFromPacket(packet, nameOf)));
+    }
+
+    // From 1.14 a window packet carries no slot count, and mineflayer builds
+    // no window for a type it doesn't know (any modded menu) - its own
+    // open_window handler then throws and the connection drops. Given a slot
+    // count, it builds a generic window instead (known types ignore it).
+    bot._client.prependListener('open_window', (packet: { slotCount?: number }) => {
+      packet.slotCount ??= 0;
+    });
+    // That window's player-inventory range is a guess (from slot 0) until its
+    // items arrive, which end with the player's 36 slots; mineflayer maps the
+    // bot's inventory (and held item) through that range.
+    bot._client.prependListener('window_items', (packet: { windowId: number; items: unknown[] }) => {
+      const window = bot.currentWindow;
+      if (window?.id === packet.windowId && window.inventoryStart === 0) {
+        window.inventoryStart = packet.items.length - 36;
+        window.inventoryEnd = packet.items.length;
+        window.hotbarStart = window.inventoryEnd - 9;
+      }
     });
 
     bot.on('kicked', (reason) => {

@@ -11,7 +11,7 @@ type Direction = 'forward' | 'back' | 'left' | 'right';
 export function registerPositionTools(factory: ToolFactory, getBot: () => mineflayer.Bot): void {
   factory.registerTool(
     "get-position",
-    "Get the current position of the bot",
+    "Get the current position and dimension of the bot",
     {},
     async () => {
       const bot = getBot();
@@ -21,7 +21,7 @@ export function registerPositionTools(factory: ToolFactory, getBot: () => minefl
         y: Math.floor(position.y),
         z: Math.floor(position.z)
       };
-      return factory.createResponse(`Current position: (${pos.x}, ${pos.y}, ${pos.z})`);
+      return factory.createResponse(`Current position: (${pos.x}, ${pos.y}, ${pos.z}) in ${bot.game.dimension}`);
     }
   );
 

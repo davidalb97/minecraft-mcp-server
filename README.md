@@ -87,7 +87,7 @@ Example usage: [shared Claude chat](https://claude.ai/share/535d5f69-f102-4cdb-9
 Once connected to a Minecraft server, Claude can use these commands:
 
 ### Movement
-- `get-position` - Get the current position of the bot
+- `get-position` - Get the current position and dimension of the bot
 - `move-to-position` - Move to specific coordinates
 - `look-at` - Make the bot look at specific coordinates
 - `jump` - Make the bot jump
@@ -100,12 +100,14 @@ Once connected to a Minecraft server, Claude can use these commands:
 - `list-inventory` - List all items in the bot's inventory
 - `find-item` - Find a specific item in inventory
 - `equip-item` - Equip a specific item
+- `use-item` - Use (right-click) the held item; hold it for a duration to eat, drink or draw a bow
 
 ### Block Interaction
 - `place-block` - Place a block at specified coordinates
 - `dig-block` - Dig a block at specified coordinates
 - `get-block-info` - Get information about a block
 - `find-blocks` - Find one or more nearby blocks of a specific type
+- `use-block` - Use (right-click) a block, e.g. open a container or press a button; reports the window it opens, modded ones included
 
 ### Furnace
 - `smelt-item` - Smelt items using a furnace-like block
@@ -116,6 +118,7 @@ Once connected to a Minecraft server, Claude can use these commands:
 ### Communication
 - `send-chat` - Send a chat message in-game
 - `read-chat` - Get recent chat messages from players
+- `read-sounds` - Get recent sounds the bot heard, with their registry ids (modded sounds have no name)
 
 ### Game State
 - `detect-gamemode` - Detect the gamemode on game
